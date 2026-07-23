@@ -291,4 +291,8 @@ Padrões principais do código:
 
 ## Licença
 
-Defina aqui a licença do projeto antes de publicar ou distribuir o código.
+Este projeto está licenciado sob a Creative Commons Attribution 4.0 International (`CC-BY-4.0`).
+
+Consulte o arquivo [LICENSE](LICENSE) para o aviso de licença e o texto legal oficial em:
+
+https://creativecommons.org/licenses/by/4.0/legalcode
