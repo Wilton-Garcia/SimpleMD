@@ -26,37 +26,7 @@ struct AboutView: View {
 
                 Divider()
 
-                // Shortcuts: Files
-                shortcutSection("Arquivos", items: [
-                    ("⌘ N", "Novo Arquivo"),
-                    ("⌘ O", "Abrir Arquivo"),
-                    ("⌘ S", "Salvar"),
-                    ("⌘ ⇧ S", "Salvar Como"),
-                    ("⌘ W", "Fechar Aba"),
-                    ("⌘ ⇧ E", "Exportar como PDF"),
-                    ("⌘ P", "Imprimir"),
-                ])
-
-                // Shortcuts: View
-                shortcutSection("Visualização", items: [
-                    ("⌘ E", "Alternar Modo Edição / Leitura"),
-                    ("⌘ +", "Aumentar Zoom"),
-                    ("⌘ −", "Diminuir Zoom"),
-                    ("⌘ 0", "Zoom Padrão"),
-                    ("⌘ F", "Buscar no Documento"),
-                ])
-
-                // Shortcuts: Formatting
-                shortcutSection("Formatação (modo edição)", items: [
-                    ("⌘ B", "Negrito"),
-                    ("⌘ I", "Itálico"),
-                    ("⌘ K", "Código Inline"),
-                    ("⌘ ⇧ D", "Tachado"),
-                    ("⌘ ⇧ 1", "Heading 1"),
-                    ("⌘ ⇧ 2", "Heading 2"),
-                    ("⌘ ⇧ 3", "Heading 3"),
-                    ("⌘ ⇧ K", "Link"),
-                ])
+                ShortcutsReferenceView()
 
                 Divider()
 
@@ -85,38 +55,12 @@ struct AboutView: View {
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
-    // MARK: - Shortcut Section
-
-    @ViewBuilder
-    private func shortcutSection(_ title: String, items: [(String, String)]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.headline)
-
-            VStack(spacing: 4) {
-                ForEach(items, id: \.1) { shortcut, label in
-                    HStack {
-                        Text(shortcut)
-                            .font(.system(size: 12, design: .monospaced))
-                            .foregroundColor(.accentColor)
-                            .frame(width: 80, alignment: .trailing)
-
-                        Text(label)
-                            .font(.system(size: 13))
-
-                        Spacer()
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: - Feature Section
 
     @ViewBuilder
     private func featureSection(_ title: String, items: [(String, String)]) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.headline)
 
             VStack(alignment: .leading, spacing: 6) {
@@ -127,7 +71,7 @@ struct AboutView: View {
                             .foregroundStyle(.secondary)
                             .frame(width: 20)
 
-                        Text(description)
+                        Text(LocalizedStringKey(description))
                             .font(.system(size: 13))
                     }
                 }

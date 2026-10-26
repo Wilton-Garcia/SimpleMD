@@ -31,7 +31,7 @@ struct MainView: View {
                     Button(action: { viewModel.toggleEditing() }) {
                         Image(systemName: viewModel.isEditing ? "eye" : "pencil")
                     }
-                    .help(viewModel.isEditing ? "Modo Leitura" : "Modo Edição")
+                    .help(viewModel.isEditing ? LocalizedStringKey("Modo Leitura") : LocalizedStringKey("Modo Edição"))
 
                     if viewModel.isEditing && viewModel.hasUnsavedChanges {
                         Button(action: { viewModel.saveFile() }) {
@@ -46,7 +46,7 @@ struct MainView: View {
                             Image(systemName: viewModel.isScrollSynced ? "lock.fill" : "lock.open")
                                 .foregroundColor(viewModel.isScrollSynced ? .accentColor : .secondary)
                         }
-                        .help(viewModel.isScrollSynced ? "Scroll sincronizado (ativo)" : "Scroll sincronizado (desativado)")
+                        .help(viewModel.isScrollSynced ? LocalizedStringKey("Scroll sincronizado (ativo)") : LocalizedStringKey("Scroll sincronizado (desativado)"))
                     }
 
                     Divider()
@@ -67,7 +67,7 @@ struct MainView: View {
                         Image(systemName: viewModel.isCurrentFileFavorite ? "star.fill" : "star")
                             .foregroundColor(viewModel.isCurrentFileFavorite ? .yellow : .secondary)
                     }
-                    .help(viewModel.isCurrentFileFavorite ? "Remover dos Favoritos" : "Adicionar aos Favoritos")
+                    .help(viewModel.isCurrentFileFavorite ? LocalizedStringKey("Remover dos Favoritos") : LocalizedStringKey("Adicionar aos Favoritos"))
 
                     Button(action: { viewModel.closeCurrentTab() }) {
                         Image(systemName: "xmark.circle")
@@ -80,7 +80,7 @@ struct MainView: View {
         .alert("Erro", isPresented: $viewModel.isShowingError) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(viewModel.errorMessage ?? "Erro desconhecido")
+            Text(viewModel.errorMessage ?? String(localized: "Erro desconhecido"))
         }
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in handleDrop(providers) }
         .modifier(NotificationHandlers(viewModel: viewModel))
@@ -216,7 +216,7 @@ struct MainView: View {
             backing: .buffered,
             defer: false
         )
-        window.title = "Mapa Mental — \(viewModel.currentFileName)"
+        window.title = String(localized: "Mapa Mental — \(viewModel.currentFileName)")
         window.contentView = NSHostingView(rootView: mindMapView)
         window.center()
         window.isReleasedWhenClosed = false

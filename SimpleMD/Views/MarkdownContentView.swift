@@ -242,7 +242,7 @@ struct MarkdownWebView: NSViewRepresentable {
             bar.layer?.backgroundColor = NSColor.controlBackgroundColor.cgColor
 
             let field = NSTextField(frame: NSRect(x: 8, y: 6, width: 250, height: 24))
-            field.placeholderString = "Buscar…"
+            field.placeholderString = String(localized: "Buscar…")
             field.font = .systemFont(ofSize: 13)
             field.bezelStyle = .roundedBezel
             field.target = self
@@ -250,21 +250,21 @@ struct MarkdownWebView: NSViewRepresentable {
             bar.addSubview(field)
 
             let nextBtn = NSButton(frame: NSRect(x: 266, y: 6, width: 28, height: 24))
-            nextBtn.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: "Próximo")
+            nextBtn.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: String(localized: "Próximo"))
             nextBtn.bezelStyle = .inline
             nextBtn.target = self
             nextBtn.action = #selector(findNext)
             bar.addSubview(nextBtn)
 
             let prevBtn = NSButton(frame: NSRect(x: 294, y: 6, width: 28, height: 24))
-            prevBtn.image = NSImage(systemSymbolName: "chevron.up", accessibilityDescription: "Anterior")
+            prevBtn.image = NSImage(systemSymbolName: "chevron.up", accessibilityDescription: String(localized: "Anterior"))
             prevBtn.bezelStyle = .inline
             prevBtn.target = self
             prevBtn.action = #selector(findPrevious)
             bar.addSubview(prevBtn)
 
             let closeBtn = NSButton(frame: NSRect(x: 330, y: 6, width: 28, height: 24))
-            closeBtn.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: "Fechar")
+            closeBtn.image = NSImage(systemSymbolName: "xmark", accessibilityDescription: String(localized: "Fechar"))
             closeBtn.bezelStyle = .inline
             closeBtn.target = self
             closeBtn.action = #selector(closeFindBar)

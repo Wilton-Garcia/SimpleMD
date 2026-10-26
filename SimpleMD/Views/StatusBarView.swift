@@ -29,7 +29,7 @@ struct StatusBarView: View {
             // Auto-save indicator
             Image(systemName: viewModel.isAutoSaveEnabled ? "arrow.triangle.2.circlepath" : "arrow.triangle.2.circlepath.circle")
                 .foregroundColor(viewModel.isAutoSaveEnabled ? .green : .secondary)
-                .help(viewModel.isAutoSaveEnabled ? "Auto-save ativo" : "Auto-save desativado")
+                .help(viewModel.isAutoSaveEnabled ? LocalizedStringKey("Auto-save ativo") : LocalizedStringKey("Auto-save desativado"))
                 .onTapGesture { viewModel.toggleAutoSave() }
         }
         .font(.system(size: 11))

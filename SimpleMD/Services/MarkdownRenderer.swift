@@ -291,6 +291,29 @@ final class MarkdownRenderer {
                     '<a href="wikilink://$1" class="wikilink">$1</a>'
                 );
 
+                // Give every heading an id (same slug rules as OutlineItem.slug in Swift)
+                function slugify(text) {
+                    return text.trim().toLowerCase()
+                        .replace(/\\s+/g, '-')
+                        .replace(/[^\\p{L}\\p{M}\\p{N}_-]/gu, '');
+                }
+                const usedIds = {};
+                contentEl.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(function(h) {
+                    const base = slugify(h.textContent);
+                    const count = usedIds[base] || 0;
+                    usedIds[base] = count + 1;
+                    h.id = count === 0 ? base : base + '-' + count;
+                });
+
+                // In-page anchors (#section) scroll instead of navigating away
+                document.addEventListener('click', function(e) {
+                    const link = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+                    if (!link) return;
+                    e.preventDefault();
+                    const target = document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+                    if (target) target.scrollIntoView({behavior: 'smooth', block: 'start'});
+                });
+
             } else {
                 // Fallback
                 const escaped = raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');

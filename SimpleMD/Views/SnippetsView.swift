@@ -116,7 +116,7 @@ struct SnippetsView: View {
                                 Image(systemName: snippet.icon)
                                     .frame(width: 24)
                                     .foregroundColor(.accentColor)
-                                Text(snippet.name)
+                                Text(LocalizedStringKey(snippet.name))
                                     .font(.body)
                                 Spacer()
                                 Image(systemName: "plus.circle")

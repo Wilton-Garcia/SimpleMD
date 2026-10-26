@@ -12,6 +12,9 @@ struct LanguageSettingsView: View {
         ("fr", "Français", "🇫🇷"),
         ("it", "Italiano", "🇮🇹"),
         ("de", "Deutsch", "🇩🇪"),
+        ("ja", "日本語", "🇯🇵"),
+        ("zh-Hans", "简体中文", "🇨🇳"),
+        ("ko", "한국어", "🇰🇷"),
     ]
 
     var body: some View {
@@ -65,7 +68,7 @@ struct LanguageSettingsView: View {
             Spacer()
         }
         .padding(24)
-        .frame(width: 380, height: 340)
+        .frame(width: 380, height: 460)
     }
 
     private func applyLanguage(_ languageId: String) {
@@ -89,7 +92,7 @@ struct LanguageRow: View {
             HStack {
                 Text(flag)
                     .font(.title3)
-                Text(name)
+                Text(LocalizedStringKey(name))
                     .font(.body)
                 Spacer()
                 if isSelected {

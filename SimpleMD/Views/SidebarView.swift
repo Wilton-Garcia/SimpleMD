@@ -34,10 +34,7 @@ struct SidebarView: View {
                             NotificationCenter.default.post(name: .scrollToLine, object: item.lineIndex)
                         }
                         // Always scroll in the preview (it's visible in both modes)
-                        let anchor = item.title.lowercased()
-                            .replacingOccurrences(of: " ", with: "-")
-                            .replacingOccurrences(of: #"[^\w\-]"#, with: "", options: .regularExpression)
-                        NotificationCenter.default.post(name: .scrollToAnchor, object: anchor)
+                        NotificationCenter.default.post(name: .scrollToAnchor, object: item.anchor)
                     }
                 }
             }

@@ -3,6 +3,8 @@ import SwiftUI
 class AppDelegate: NSObject, NSApplicationDelegate {
     private var aboutWindow: NSWindow?
     private var languageWindow: NSWindow?
+    private var helpWindow: NSWindow?
+    private let helpNavigator = HelpNavigator()
     var mindMapWindow: NSWindow?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -22,13 +24,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc static func restartApp() {
-        let url = URL(fileURLWithPath: Bundle.main.resourcePath!)
-        let path = url.deletingLastPathComponent().deletingLastPathComponent().absoluteString
-        let task = Process()
-        task.launchPath = "/usr/bin/open"
-        task.arguments = ["-n", path]
-        task.launch()
-        NSApp.terminate(nil)
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
     }
 
     @objc func showAboutWindow() {
@@ -43,12 +43,42 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "Sobre o SimpleMD"
+        window.title = String(localized: "Sobre o SimpleMD")
         window.contentView = NSHostingView(rootView: AboutView())
         window.center()
         window.isReleasedWhenClosed = false
         window.makeKeyAndOrderFront(nil)
         aboutWindow = window
+    }
+
+    @objc func showHelpWindow() {
+        helpNavigator.selected = .gettingStarted
+        presentHelpWindow()
+    }
+
+    @objc func showShortcutsHelp() {
+        helpNavigator.selected = .shortcuts
+        presentHelpWindow()
+    }
+
+    private func presentHelpWindow() {
+        if let window = helpWindow, window.isVisible {
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 860, height: 560),
+            styleMask: [.titled, .closable, .resizable, .miniaturizable],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = String(localized: "Ajuda do SimpleMD")
+        window.contentView = NSHostingView(rootView: HelpView(navigator: helpNavigator))
+        window.center()
+        window.isReleasedWhenClosed = false
+        window.makeKeyAndOrderFront(nil)
+        helpWindow = window
     }
 
     @objc func showLanguageSettings() {
@@ -58,7 +88,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 380, height: 340),
+            contentRect: NSRect(x: 0, y: 0, width: 380, height: 460),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
@@ -96,6 +126,18 @@ struct SimpleMDApp: App {
                 }
             }
             // MARK: - File Menu
+            // MARK: - Help Menu
+            CommandGroup(replacing: .help) {
+                Button("Ajuda do SimpleMD") {
+                    NSApp.sendAction(#selector(AppDelegate.showHelpWindow), to: nil, from: nil)
+                }
+                .keyboardShortcut("?", modifiers: .command)
+
+                Button("Atalhos de teclado") {
+                    NSApp.sendAction(#selector(AppDelegate.showShortcutsHelp), to: nil, from: nil)
+                }
+            }
+
             CommandGroup(replacing: .newItem) {
                 Button("Novo Arquivo…") {
                     NotificationCenter.default.post(name: .newFileRequest, object: nil)

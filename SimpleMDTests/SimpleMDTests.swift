@@ -7,6 +7,7 @@
 
 import Testing
 import Foundation
+import PDFKit
 @testable import SimpleMD
 
 // MARK: - RecentFilesManager Tests
@@ -252,5 +253,129 @@ struct DocumentViewModelTests {
         await sut.loadDocument(from: tempFile)
 
         #expect(sut.tabs.count == 1)
+    }
+}
+
+// MARK: - Localization Tests
+
+struct LocalizationTests {
+
+    private func localizedBundle(_ language: String) -> Bundle? {
+        let main = Bundle(for: DocumentViewModel.self)
+        guard let path = main.path(forResource: language, ofType: "lproj") else { return nil }
+        return Bundle(path: path)
+    }
+
+    @Test func allSupportedLanguagesAreCompiledIntoTheBundle() {
+        for language in ["pt-BR", "en", "es", "fr", "it", "de", "ja", "zh-Hans", "ko"] {
+            #expect(localizedBundle(language) != nil, "Missing \(language).lproj")
+        }
+    }
+
+    @Test func sidebarGroupsTitleIsTranslated() {
+        let expected = [
+            "pt-BR": "Grupos", "en": "Groups", "es": "Grupos", "fr": "Groupes", "it": "Gruppi", "de": "Gruppen",
+            "ja": "グループ", "zh-Hans": "分组", "ko": "그룹",
+        ]
+        for (language, title) in expected {
+            let value = localizedBundle(language)?.localizedString(forKey: "Grupos", value: "MISSING", table: nil)
+            #expect(value == title, "\(language): \(value ?? "nil")")
+        }
+    }
+
+    @Test func errorMessagesAreTranslated() {
+        let value = localizedBundle("es")?.localizedString(forKey: "Não foi possível salvar: %@", value: "MISSING", table: nil)
+        #expect(value == "No se pudo guardar: %@")
+    }
+
+    @Test func helpContentIsTranslatedInEveryLanguage() {
+        for language in ["pt-BR", "en", "es", "fr", "it", "de", "ja", "zh-Hans", "ko"] {
+            let bundle = localizedBundle(language)
+            for topic in HelpTopic.allCases {
+                for key in [topic.title] + topic.items {
+                    let value = bundle?.localizedString(forKey: key, value: "MISSING", table: nil)
+                    #expect(value != nil && value != "MISSING", "\(language) is missing: \(key)")
+                }
+            }
+        }
+    }
+
+    @Test func helpHasContentForEveryTopicExceptShortcuts() {
+        for topic in HelpTopic.allCases where topic != .shortcuts {
+            #expect(!topic.items.isEmpty, "\(topic) has no items")
+        }
+    }
+}
+
+// MARK: - Outline / TOC Anchor Tests
+
+struct OutlineItemTests {
+
+    @Test func anchorKeepsAccentedLetters() {
+        let items = OutlineItem.parse(from: "# Índice\n## Configuração Inicial")
+        #expect(items.map(\.anchor) == ["índice", "configuração-inicial"])
+    }
+
+    @Test func anchorStripsInlineMarkdownAndPunctuation() {
+        let items = OutlineItem.parse(from: "## **Bold** and `code`, ok?")
+        #expect(items.first?.anchor == "bold-and-code-ok")
+    }
+
+    @Test func duplicateHeadingsGetUniqueAnchors() {
+        let items = OutlineItem.parse(from: "# Uso\n## Uso\n## Uso")
+        #expect(items.map(\.anchor) == ["uso", "uso-1", "uso-2"])
+    }
+
+    @MainActor
+    @Test func generatedTOCLinksPointToHeadingAnchors() async {
+        let suite = "test.toc.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        let sut = DocumentViewModel(
+            recentFilesManager: RecentFilesManager(defaults: defaults, bookmarkManager: .shared),
+            favoritesManager: FavoritesManager(defaults: defaults, bookmarkManager: .shared)
+        )
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("toc-\(UUID().uuidString).md")
+        try? "# Título Principal\n## Seção 1".write(to: file, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: file) }
+
+        await sut.loadDocument(from: file)
+        sut.generateTOC()
+
+        #expect(sut.editableContent.contains("(#título-principal)"))
+        #expect(sut.editableContent.contains("(#seção-1)"))
+    }
+}
+
+// MARK: - PDF Export Tests
+
+@MainActor
+struct PDFExporterTests {
+
+    @Test func pageRangesCoverTheWholeDocumentWithoutGaps() {
+        let height: CGFloat = 4000
+        let ranges = PDFExportJob.pageRanges(totalHeight: height, breaks: [500, 1100, 1700, 2300, 2900, 3500])
+        #expect(ranges.count > 1)
+        #expect(ranges.first?.lowerBound == 0)
+        #expect(ranges.last?.upperBound == height)
+        for (previous, next) in zip(ranges, ranges.dropFirst()) {
+            #expect(previous.upperBound == next.lowerBound)
+        }
+    }
+
+    @Test func pageRangesPreferBreakingBetweenBlocks() {
+        let ranges = PDFExportJob.pageRanges(totalHeight: 3000, breaks: [900, 1100, 2000])
+        #expect(ranges.first?.upperBound == 1100)
+    }
+
+    @Test func longDocumentIsExportedAsMultiplePages() async throws {
+        let sections = (1...80).map { index in
+            "## Section \(index)\n\n" + String(repeating: "Lorem ipsum dolor sit amet. ", count: 25)
+        }
+        let html = MarkdownRenderer.render(markdown: sections.joined(separator: "\n\n"))
+
+        let document = try await PDFExportJob(html: html).render()
+
+        #expect(document.pageCount > 1)
+        #expect(document.string?.contains("Section 80") == true)
     }
 }

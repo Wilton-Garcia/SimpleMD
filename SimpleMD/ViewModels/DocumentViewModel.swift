@@ -136,7 +136,7 @@ final class DocumentViewModel: ObservableObject {
                 self?.toggleEditing()
             }
         } catch {
-            errorMessage = "Não foi possível criar o arquivo: \(error.localizedDescription)"
+            errorMessage = String(localized: "Não foi possível criar o arquivo: \(error.localizedDescription)")
             isShowingError = true
         }
     }
@@ -177,7 +177,7 @@ final class DocumentViewModel: ObservableObject {
             refreshLists()
             errorMessage = nil
         } catch {
-            errorMessage = "Não foi possível abrir o arquivo: \(error.localizedDescription)"
+            errorMessage = String(localized: "Não foi possível abrir o arquivo: \(error.localizedDescription)")
             isShowingError = true
         }
 
@@ -248,7 +248,7 @@ final class DocumentViewModel: ObservableObject {
             recentFilesManager.addRecentFile(newURL)
             refreshLists()
         } catch {
-            errorMessage = "Não foi possível salvar: \(error.localizedDescription)"
+            errorMessage = String(localized: "Não foi possível salvar: \(error.localizedDescription)")
             isShowingError = true
         }
     }
@@ -287,7 +287,7 @@ final class DocumentViewModel: ObservableObject {
             recentFilesManager.addRecentFile(newURL)
             refreshLists()
         } catch {
-            errorMessage = "Não foi possível renomear: \(error.localizedDescription)"
+            errorMessage = String(localized: "Não foi possível renomear: \(error.localizedDescription)")
             isShowingError = true
         }
     }
@@ -296,7 +296,11 @@ final class DocumentViewModel: ObservableObject {
 
     func exportPDF() {
         guard hasOpenDocument else { return }
-        PDFExporter.exportPDF(markdown: editableContent, suggestedName: currentFileName)
+        PDFExporter.exportPDF(
+            markdown: editableContent,
+            suggestedName: currentFileName,
+            baseURL: activeTab?.url.deletingLastPathComponent()
+        )
     }
 
     func printDocument() {
@@ -339,7 +343,7 @@ final class DocumentViewModel: ObservableObject {
                 try content.write(to: tempFile, atomically: true, encoding: .utf8)
                 await loadDocument(from: tempFile)
             } catch {
-                errorMessage = "Não foi possível baixar: \(error.localizedDescription)"
+                errorMessage = String(localized: "Não foi possível baixar: \(error.localizedDescription)")
                 isShowingError = true
             }
         }
@@ -387,10 +391,7 @@ final class DocumentViewModel: ObservableObject {
         var toc = "## Índice\n\n"
         for item in items {
             let indent = String(repeating: "  ", count: item.level - 1)
-            let anchor = item.title.lowercased()
-                .replacingOccurrences(of: " ", with: "-")
-                .replacingOccurrences(of: "[^\\w\\-]", with: "", options: .regularExpression)
-            toc += "\(indent)- [\(item.title)](#\(anchor))\n"
+            toc += "\(indent)- [\(item.title)](#\(item.anchor))\n"
         }
         toc += "\n"
 
@@ -425,7 +426,7 @@ final class DocumentViewModel: ObservableObject {
             diffContent = try String(contentsOf: url, encoding: .utf8)
             isShowingDiff = true
         } catch {
-            errorMessage = "Não foi possível ler o arquivo: \(error.localizedDescription)"
+            errorMessage = String(localized: "Não foi possível ler o arquivo: \(error.localizedDescription)")
             isShowingError = true
         }
     }
@@ -514,7 +515,7 @@ final class DocumentViewModel: ObservableObject {
                 activeTabId = newTab.id
             }
         } catch {
-            errorMessage = "Não foi possível salvar: \(error.localizedDescription)"
+            errorMessage = String(localized: "Não foi possível salvar: \(error.localizedDescription)")
             isShowingError = true
         }
     }

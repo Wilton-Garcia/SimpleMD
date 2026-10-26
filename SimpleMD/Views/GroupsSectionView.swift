@@ -153,7 +153,7 @@ struct GroupRowView: View {
 
             Button("Novo Arquivo no Grupo…") {
                 let panel = NSSavePanel()
-                panel.title = "Novo Arquivo"
+                panel.title = String(localized: "Novo Arquivo")
                 panel.allowedContentTypes = [.init(filenameExtension: "md")!].compactMap { $0 }
                 panel.nameFieldStringValue = "Sem Título.md"
                 panel.canCreateDirectories = true
